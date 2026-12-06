@@ -95,7 +95,7 @@ def hovering(meshes, tol, floor, height):
     for k, m in enumerate(meshes):
         lo = m.bounds()[0][1]
         gap = lo - floor
-        if not (tol < gap <= max(0.1, 0.15 * height)):
+        if not (tol < gap <= min(0.1, 0.15 * height)):
             continue
         tri = m.v[m.f]
         n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
