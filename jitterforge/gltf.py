@@ -76,7 +76,7 @@ def write_glb(path, name, parts, textures=None, generator="jitterforge", emissiv
                 uv = np.asarray(g["uv"], np.float32).reshape(-1, 2)
                 attrs["TEXCOORD_0"] = accessor(uv, "VEC2")
             if g.get("shade") is not None and not glow:
-                s = np.asarray(g["shade"], np.float32).reshape(-1, 1)
+                s = np.asarray(linear(np.asarray(g["shade"], float)), np.float32).reshape(-1, 1)  # COLOR_0 is linear
                 attrs["COLOR_0"] = accessor(np.repeat(s, 3, axis=1), "VEC3")
             prims.append({"attributes": attrs, "material": material(key, rgb, glow, kind)})
         meshes.append({"name": part["name"], "primitives": prims})

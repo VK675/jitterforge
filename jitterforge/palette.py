@@ -37,4 +37,8 @@ def rgb(color):
 
 def linear(c):
     """sRGB 0..1 -> linear (glTF stores colour factors in linear space)."""
+    if not isinstance(c, (tuple, list)):  # numpy array
+        import numpy as np
+        c = np.asarray(c, float)
+        return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
     return tuple(x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c)
