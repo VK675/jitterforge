@@ -32,7 +32,7 @@ closed and outward-facing, centred on the origin. Every transform returns a **ne
 |------|------|
 | `.move(x, y, z)` | translate |
 | `.at(x, y, z)` | put the bounding box's **bottom-centre** at the point (stacking!) |
-| `.rotate(x=, y=, z=)` | degrees around the origin, X then Y then Z. Rotate **before** `.at()` |
+| `.rotate(x=, y=, z=)` | degrees around the origin, X then Y then Z. Before `.at()` = turn in place; after = swing around the origin |
 | `.scale(x, y=None, z=None)` | uniform or per axis |
 | `.taper(top=0.5, axis="y")` | narrow towards the top: tree trunks, spikes, legs |
 | `.bend(deg, axis="y", toward="z")` | curve along an axis: horns, tusks, drooping banners |
@@ -48,7 +48,7 @@ closed and outward-facing, centred on the origin. Every transform returns a **ne
 ```python
 a = Asset(name, budget="prop", out="psx_out")      # budget: name from the table in SKILL.md, or an int
 a.add(mesh, color="stone", part=None, pivot=None, glow=None)
-a.check()                                          # warnings list (save() prints them)
+a.check()                                          # warnings: budget, inside-out, floating, hovering
 a.save(preview=True, gif=False, ground=True, center=True)
 ```
 

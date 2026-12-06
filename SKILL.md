@@ -28,7 +28,7 @@ If the venv was needed, use `$SKILL_DIR/.venv/bin/python` instead of `python3` f
 3. **Run** from the project root: `PYTHONPATH="$SKILL_DIR" python3 psx_models/<name>.py`
    It writes `psx_out/<name>.glb` + `psx_out/<name>_preview.png` and prints tris, size and WARNINGs.
 4. **Look** at the preview PNG with the Read tool. Every time. Check:
-   - every WARNING is fixed (over budget, inside-out, floating part);
+   - every WARNING is fixed (over budget, inside-out, floating, hovering above the ground);
    - nothing floats or sinks wrongly: compare FRONT and RIGHT SIDE, which share one scale;
    - holes (background showing through a solid) mean an inside-out part: `.flip()` it;
    - proportions match the object (or the reference) and the size line is believable;
@@ -79,6 +79,10 @@ a.save()
 ```
 
 `.at(x, y, z)` puts a shape's **bottom-centre** at that point: the easiest way to stack parts.
+Order matters: `.rotate().at()` turns a part in place, while `.at(r, 0, 0).rotate(y=a)` swings it
+around the origin (the lantern bars: a ring of parts). For a part fixed to a tilted base (a carving
+on a leaning slab), place it on the base in the base's own space, then apply one identical
+`.rotate().move()` to both (not `.at()`: it re-centres each part on its own bounding box).
 Moving parts (doors, lids, wheels): `a.add(mesh, "wood", part="door", pivot=(hinge_x, 0, hinge_z))`
 gives them their own node rotating around the pivot.
 
