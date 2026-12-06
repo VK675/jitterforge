@@ -64,9 +64,11 @@ class Asset:
         return mesh
 
     def place(self, other, x=0.0, y=0.0, z=0.0, rotate=0.0, scale=1.0):
-        """Copy another Asset's parts into this one (build a diorama from finished props)."""
+        """Copy another Asset's parts into this one (build a diorama from finished props).
+        The other asset is grounded and centred first, so (x, y, z) is where its bottom-centre lands."""
+        off, _, _ = other._offset(True, True)
         for it in other.items:
-            m = it["mesh"].scale(scale).rotate(y=rotate).move(x, y, z)
+            m = it["mesh"].move(*off).scale(scale).rotate(y=rotate).move(x, y, z)
             self.items.append(dict(it, mesh=m, part="body"))
         return self
 
@@ -152,7 +154,7 @@ class Asset:
         return d, ctr, radius
 
     # ------------------------------------------------------------------ output
-    def save(self, preview=True, gif=False, ground=True, center=True, quiet=False):
+    def save(self, preview=True, gif=False, ground=True, center=True, quiet=False, gif_zoom=1.0, gif_pitch=16):
         """Write <out>/<name>.glb and <name>_preview.png (and <name>.gif, PS1 look). Returns the .glb path.
 
         ground: lowest point on y = 0.  center: bounding box centred on X and Z.
@@ -197,7 +199,7 @@ class Asset:
             written.append(png)
         if gif:
             g = os.path.join(self.out, f"{self.name}.gif")
-            render.turntable(d, ctr, radius, g)
+            render.turntable(d, ctr, radius, g, pitch=gif_pitch, zoom=gif_zoom)
             written.append(g)
         if not quiet:
             print(line)
@@ -225,23 +227,24 @@ class Pack:
         return a
 
     def sheet(self, cell=256, cols=4, quiet=False):
-        """Contact sheet: every asset in the same 3/4 view at the same scale, to check the set is coherent."""
+        """Contact sheet: every asset in the same 3/4 view and light, to check the set looks like one family.
+        Each asset is framed on its own; its height is printed under the name."""
         from PIL import Image, ImageDraw
         done = [a for a in self.assets if a.items]
         if not done:
             raise ValueError("no assets with parts")
-        datas = [a.render_data() for a in done]
-        radius = max(r for _, _, r in datas)
         rows = (len(done) + cols - 1) // cols
         out = Image.new("RGB", (cell * min(cols, len(done)), cell * rows), tuple(int(x) for x in render.BG))
         dr = ImageDraw.Draw(out)
         f = render._font(13)
-        for k, (a, (d, ctr, _)) in enumerate(zip(done, datas)):
-            c = np.array([ctr[0], radius * 0.8, ctr[2]])   # shared scale, all standing on one floor line
-            im = Image.fromarray(render.render(d, 35, 20, cell, c, radius, fill=0.9))
+        for k, a in enumerate(done):
+            d, ctr, radius = a.render_data()
+            im = Image.fromarray(render.render(d, 35, 20, cell, ctr, radius, fill=0.86))
             x, y = (k % cols) * cell, (k // cols) * cell
             out.paste(im, (x, y))
-            dr.text((x + 6, y + 5), f"{a.name}  {a.tris} tris", fill=(210, 206, 220), font=f)
+            h = d.tris[..., 1].max() - d.tris[..., 1].min()
+            dr.text((x + 6, y + 5), f"{a.name}", fill=(220, 216, 228), font=f)
+            dr.text((x + 6, y + 21), f"{a.tris} tris, {h:.2f} m tall", fill=(150, 146, 160), font=f)
         path = os.path.join(self.out, f"{self.name}_sheet.png")
         os.makedirs(self.out, exist_ok=True)
         out.save(path)

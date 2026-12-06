@@ -39,7 +39,7 @@ def _rot(yaw, pitch):
 
 
 def render(d, yaw=30, pitch=20, size=384, center=(0, 0, 0), radius=1.0, mode="preview", edges=True,
-           grid=True, fill=0.8, height=None, fog=(46, 40, 52)):
+           grid=True, fill=0.8, height=None, fog=(46, 40, 52), zoom=1.0):
     """Render RenderData -> uint8 image (height, size, 3)."""
     W, H = size, height or size
     R = _rot(yaw, pitch)
@@ -49,7 +49,7 @@ def render(d, yaw=30, pitch=20, size=384, center=(0, 0, 0), radius=1.0, mode="pr
     if ps1:
         dist = radius * 2.6
         zc = dist - P[..., 2]                       # distance in front of the camera
-        f = H * 0.95 * dist / (2 * radius * 1.05)
+        f = H * 0.95 * dist / (2 * radius * 1.05) * zoom
         ok = (zc > 0.05).all(1)
         zc = np.maximum(zc, 0.05)
         sx = np.round(W / 2 + P[..., 0] * f / zc)   # snap to whole pixels: PS1 vertex wobble
@@ -185,10 +185,10 @@ def sheet(d, center, radius, title, path, cell=384, ps1_inset=False):
     out.save(path)
 
 
-def turntable(d, center, radius, path, frames=48, pitch=16, scale=2):
+def turntable(d, center, radius, path, frames=48, pitch=16, scale=2, zoom=1.0):
     """Looping GIF in the PS1 look: 320x240, snapped vertices, affine textures, fog, dithering."""
     imgs = []
     for k in range(frames):
-        im = render(d, 30 + 360 * k / frames, pitch, 320, center, radius, mode="ps1", height=240)
+        im = render(d, 30 + 360 * k / frames, pitch, 320, center, radius, mode="ps1", height=240, zoom=zoom)
         imgs.append(Image.fromarray(im).resize((320 * scale, 240 * scale), Image.NEAREST))
     imgs[0].save(path, save_all=True, append_images=imgs[1:], duration=70, loop=0, optimize=True)
