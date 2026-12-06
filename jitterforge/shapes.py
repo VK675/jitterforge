@@ -204,3 +204,9 @@ def plane(w, d):
     """Flat quad facing +Y (2 triangles). Open: good for decals, puddles, banners (rotate it)."""
     x, z = w / 2, d / 2
     return Mesh([(-x, 0, -z), (x, 0, -z), (x, 0, z), (-x, 0, z)], [(0, 2, 1), (0, 3, 2)])
+
+
+def ring(rx, rz, y=0.0, sides=6, cx=0.0, cz=0.0):
+    """Horizontal ellipse of 3D points at height y: stack a few with loft() for torsos, bellies, sacks,
+    tree trunks with an oval section. Same `sides` for every ring of one loft."""
+    return [(cx + rx * px, y, cz + rz * pz) for px, pz in _ring(sides)]
