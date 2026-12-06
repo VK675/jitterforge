@@ -24,6 +24,7 @@ closed and outward-facing, centred on the origin. Every transform returns a **ne
 | `torus(R, thickness, sides=8, ring_sides=4)` | ring around Y: hoops, halos, chain links |
 | `plane(w, d)` | 2-tri quad facing +Y (open): puddles, decals, banners |
 | `loft(rings, cap_start=True, cap_end=True)` | skin your own rings of 3D points (same count each) |
+| `ring(rx, rz, y=0, sides=6, cx=0, cz=0)` | horizontal ellipse of 3D points, for `loft`: torsos, hips, sacks |
 | `arc(r, start_deg, end_deg, n, cx=0, cy=0)` | n+1 2D points on an arc, for `extrude` outlines |
 
 ## Mesh transforms
@@ -46,11 +47,20 @@ closed and outward-facing, centred on the origin. Every transform returns a **ne
 ## Asset
 
 ```python
-a = Asset(name, budget="prop", out="psx_out")      # budget: name from the table in SKILL.md, or an int
-a.add(mesh, color="stone", part=None, pivot=None, glow=None)
+a = Asset(name, budget="prop", out="psx_out",       # budget: name from the table in SKILL.md, or an int
+          textured=True, tex_size=64, density=128, ao=True)   # density: texels per metre
+a.add(mesh, color="stone", part=None, pivot=None, glow=None, tex=None)
+a.place(other_asset, x=0, y=0, z=0, rotate=0, scale=1)       # copy a finished asset in (dioramas)
 a.check()                                          # warnings: budget, inside-out, floating, hovering
-a.save(preview=True, gif=False, ground=True, center=True)
+a.save(preview=True, gif=False, ground=True, center=True, gif_zoom=1.0, gif_pitch=16)
+
+pack = Pack("graveyard", out="psx_out", **asset_settings)   # shared look for a set
+t = pack.asset("tombstone", budget="prop")         # an Asset; build and t.save() as usual
+pack.sheet()                                       # <out>/graveyard_sheet.png: all assets side by side
 ```
+
+- `tex`: texture kind (`wood`, `stone`, `metal`, `ground`, `foliage`, `cloth`, `skin`, `bone`,
+  `smooth`) or `False` for flat colour. Default: picked from the colour name.
 
 - `color`: palette name, `"#rrggbb"` or an `(r, g, b)` tuple in 0..1.
 - `part` + `pivot`: separate node whose origin is the pivot (for doors, lids, wheels, arms).

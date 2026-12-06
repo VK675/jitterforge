@@ -36,7 +36,12 @@ If the venv was needed, use `$SKILL_DIR/.venv/bin/python` instead of `python3` f
 5. **Iterate.** Always do at least one improvement round after the first render. Usually 2-4 rounds.
    Say briefly what you changed each time.
 6. **Deliver**: the .glb path, `tris/budget`, the preview image path. Add `gif=True` to `save()`
-   only when the user wants a turntable (README, showcase).
+   only when the user wants a turntable (README, showcase): it renders in the PS1 look
+   (320x240, snapped vertices, affine textures, fog, dither).
+
+**Several assets** (a set, a level kit): use `Pack` so they share one look, save each, then
+`pack.sheet()` and look at the contact sheet: same detail level, palette and chunkiness across the
+set? Fix the odd one out. A diorama: `scene.place(asset, x, y, z, rotate)` copies finished assets in.
 
 ## PSX style rules
 
@@ -47,6 +52,11 @@ If the venv was needed, use `$SKILL_DIR/.venv/bin/python` instead of `python3` f
   low resolution.
 - **3-6 colours per asset** from the palette, muted. One glow colour at most (`glow`, `fire`,
   `magic`, `toxic` are emissive).
+- **Textures come free**: each colour gets a 64 px PS1 texture chosen by its name (`wood*` → grain,
+  `stone*` → cracks, `iron`/`rust` → streaks, `dirt`, `grass`, `cloth_*`, `skin`, `bone`...). A hex
+  colour gets a cloth-like texture; pass `tex="stone"` to pick a kind or `tex=False` for flat colour.
+- **Small features sit in the surface**, not on it: eyes, sockets, buttons, carvings are pushed half
+  into their base so they read as part of it and the floating check stays quiet.
 - **Ground it**: objects stand on y = 0 (`save()` does this), face +Z, 1 unit = 1 metre.
 - **Spend the budget on the silhouette**, not on hidden faces: merge overlapping parts freely,
   nothing needs to be one watertight mesh.
@@ -86,7 +96,18 @@ on a leaning slab), place it on the base in the base's own space, then apply one
 Moving parts (doors, lids, wheels): `a.add(mesh, "wood", part="door", pivot=(hinge_x, 0, hinge_z))`
 gives them their own node rotating around the pivot.
 
+## Characters and creatures
+
+- Build the upper body **upright around the waist at y = 0**, then apply one pose transform to every
+  upper part (`hunch = lambda m: m.rotate(x=20).move(0, waist, 0)`): the head, arms and details stay
+  attached when you change the pose.
+- Torsos, bellies, hips: `loft([ring(rx, rz, y, 8), ...])`, never plain boxes (they read as crates).
+- Limbs: `tube([shoulder, elbow, hand], r, radii=[...])`; get joint positions by transforming a point:
+  `up(Mesh([(0.23, 0.44, 0)])).v[0]`.
+- Asymmetry sells life: one arm higher, one foot forward, head turned. See `examples/zombie.py`.
+
 ## Engines
 
-The .glb is plain glTF 2.0: flat normals, one material per colour, one node per part.
+The .glb is plain glTF 2.0: flat normals, nearest-filtered textures, baked ground shade in
+`COLOR_0`, one material per colour, one node per part.
 Godot 4 and Blender import it as is; three.js via `GLTFLoader`; Unity needs the glTFast package.
