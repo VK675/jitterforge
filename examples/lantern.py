@@ -1,5 +1,5 @@
 """Hanging iron lantern with a glowing core."""
-from psxforge import *
+from jitterforge import *
 
 a = Asset("lantern", budget="prop")
 a.add(cylinder(0.11, 0.03, sides=6).at(0, 0, 0), "iron")                  # base plate

@@ -1,7 +1,7 @@
-# psx-forge API
+# jitterforge API
 
 ```python
-from psxforge import *
+from jitterforge import *
 ```
 
 Coordinates: metres, +Y up, the model faces +Z. Angles in degrees. Every shape is a `Mesh`,

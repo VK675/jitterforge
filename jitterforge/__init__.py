@@ -1,4 +1,4 @@
-"""psx-forge: PS1-style low-poly models from Python, no Blender needed."""
+"""jitterforge: PS1-style low-poly models from Python, no Blender needed."""
 from .asset import BUDGETS, Asset
 from .mesh import Mesh, merge
 from .palette import PALETTE

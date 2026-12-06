@@ -7,7 +7,7 @@ import numpy as np
 from .palette import linear
 
 
-def write_glb(path, name, parts, generator="psx-forge", emissive_strength=3.0):
+def write_glb(path, name, parts, generator="jitterforge", emissive_strength=3.0):
     """parts: list of dicts {name, pivot (3,), groups: {(color_key, rgb, glow): tris (k,3,3)}}"""
     bin_ = bytearray()
     views, accessors, meshes, nodes, materials = [], [], [], [], []

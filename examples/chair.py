@@ -1,5 +1,5 @@
 """Wooden chair: 4 legs, seat, back with two slats."""
-from psxforge import *
+from jitterforge import *
 
 a = Asset("chair", budget="furniture")
 for x in (-0.19, 0.19):

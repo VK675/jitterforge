@@ -1,9 +1,9 @@
 ---
-name: psx-forge
+name: jitterforge
 description: Generate PS1/PSX-style low-poly 3D models as game-ready .glb files from a text description or a reference image, using plain Python (numpy + Pillow, no Blender, no GPU, no API keys). Claude writes the model as code, renders a 4-view preview, looks at it and fixes what is wrong. Use when the user asks for a low-poly, retro, PS1, PSX, N64-style or "boomer shooter" 3D model, game prop, asset pack, or a .glb/glTF model built procedurally.
 ---
 
-# psx-forge
+# jitterforge
 
 You build the model as a short Python script out of primitives, run it, **look at the preview image**
 and improve it. The script is the source of truth: keep it so the user can tweak and rebuild.
@@ -66,7 +66,7 @@ If the venv was needed, use `$SKILL_DIR/.venv/bin/python` instead of `python3` f
 ## Example
 
 ```python
-from psxforge import *
+from jitterforge import *
 
 a = Asset("lantern", budget="prop")
 a.add(cylinder(0.11, 0.03).at(0, 0, 0), "iron")                       # base plate

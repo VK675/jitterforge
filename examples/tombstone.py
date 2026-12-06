@@ -1,5 +1,5 @@
 """Gothic tombstone with a carved cross, on a plinth beside a dirt mound."""
-from psxforge import *
+from jitterforge import *
 
 a = Asset("tombstone", budget="prop")
 outline = [(-0.25, 0), (0.25, 0), (0.25, 0.55)] + arc(0.25, 0, 180, 6, 0, 0.55)[1:-1] + [(-0.25, 0.55)]
