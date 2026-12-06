@@ -1,4 +1,4 @@
-"""Graveyard pack: eight props sharing one look, plus a diorama built from them.
+"""Graveyard pack: nine props sharing one look, plus a diorama built from them.
 
     PYTHONPATH=. python examples/graveyard.py
 """
@@ -126,7 +126,7 @@ def crypt():
 
 def grave():
     a = pack.asset("grave_mound", budget="tiny")
-    a.add(rock(1.6, seed=11, sides=7, rings=3).scale(0.55, 0.22, 1.0).at(0, 0, 0), "dirt")
+    a.add(rock(1.6, seed=11, sides=7, rings=3).scale(0.55, 0.32, 1.0).at(0, 0, 0), "dirt")
     a.add(box(0.06, 0.6, 0.05).at(0, 0, -0.75), "wood")
     a.add(box(0.36, 0.06, 0.05).at(0, 0.42, -0.75), "wood")
     return a
@@ -154,4 +154,4 @@ scene.place(P["coffin"], -1.5, g, 2.0, rotate=75)
 scene.place(P["skull"], -0.55, g + 0.01, 2.5, rotate=-30)
 scene.place(P["iron_fence"], -2.6, g, -0.4, rotate=0)
 scene.place(P["iron_fence"], 2.6, g, -0.4, rotate=0)
-scene.save(gif=True, gif_zoom=1.4, gif_pitch=24)
+scene.save(gif=True, gif_zoom=1.4, gif_pitch=24, gif_yaw=-35)
