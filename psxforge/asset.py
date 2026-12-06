@@ -3,7 +3,7 @@ import os
 
 import numpy as np
 
-from . import render
+from . import contact, render
 from .gltf import write_glb
 from .palette import GLOWING, rgb
 
@@ -34,7 +34,7 @@ class Asset:
     def add(self, mesh, color="stone", part=None, pivot=None, glow=None):
         key = color if isinstance(color, str) else "#%02x%02x%02x" % tuple(int(c * 255) for c in color)
         g = (color in GLOWING) if glow is None else glow
-        part = part or self.name
+        part = part or "body"
         if pivot is not None:
             self.pivots[part] = tuple(float(x) for x in pivot)
         self.items.append((mesh, key, rgb(color), g, part))
@@ -54,18 +54,21 @@ class Asset:
         for k, (m, key, *_r) in enumerate(self.items):
             if m.tris and m.volume() < -1e-9:
                 warns.append(f"part #{k} ({key}) is inside-out: call .flip() on it")
-        boxes = [m.bounds() for m, *_ in self.items if m.tris]
-        if len(boxes) > 1:
-            span = np.max([hi for _, hi in boxes], 0) - np.min([lo for lo, _ in boxes], 0)
-            tol = max(span.max() * 0.01, 1e-4)
-            floor = min(lo[1] for lo, _ in boxes)
-            for k, (lo, hi) in enumerate(boxes):
-                if lo[1] <= floor + tol:
-                    continue
-                touch = any(np.all(lo <= hi2 + tol) and np.all(lo2 <= hi + tol)
-                            for j, (lo2, hi2) in enumerate(boxes) if j != k)
-                if not touch:
-                    warns.append(f"part #{k} ({self.items[k][1]}) touches nothing and is off the ground: floating?")
+        idx = [k for k, (m, *_r) in enumerate(self.items) if m.tris]
+        if len(idx) > 1:
+            meshes = [self.items[k][0] for k in idx]
+            allv = np.vstack([m.v for m in meshes])
+            tol = max(float((allv.max(0) - allv.min(0)).max()) * 0.005, 0.002)
+            for j in contact.unsupported(meshes, tol):
+                k = idx[j]
+                warns.append(f"part #{k} ({self.items[k][1]}) is floating: it touches nothing that "
+                             "reaches the ground. Sink it into its support or move it down")
+            floor = allv[:, 1].min()
+            for j in contact.hovering(meshes, tol, floor, float(allv[:, 1].max() - floor)):
+                k = idx[j]
+                gap = 100 * (meshes[j].bounds()[0][1] - floor)
+                warns.append(f"part #{k} ({self.items[k][1]}) hovers {gap:.1f} cm above the ground with most of "
+                             "its bottom resting on nothing (the lowest part sets the ground). Lower it")
         return warns
 
     # ------------------------------------------------------------------ output
