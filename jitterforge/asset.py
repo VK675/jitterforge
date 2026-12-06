@@ -65,7 +65,8 @@ class Asset:
 
     def place(self, other, x=0.0, y=0.0, z=0.0, rotate=0.0, scale=1.0):
         """Copy another Asset's parts into this one (build a diorama from finished props).
-        The other asset is grounded and centred first, so (x, y, z) is where its bottom-centre lands."""
+        The other asset is grounded and centred first, so (x, y, z) is where its bottom-centre lands.
+        Its parts merge into this asset's "body" node: pivots of doors and lids are not kept."""
         off, _, _ = other._offset(True, True)
         for it in other.items:
             m = it["mesh"].move(*off).scale(scale).rotate(y=rotate).move(x, y, z)
@@ -154,7 +155,8 @@ class Asset:
         return d, ctr, radius
 
     # ------------------------------------------------------------------ output
-    def save(self, preview=True, gif=False, ground=True, center=True, quiet=False, gif_zoom=1.0, gif_pitch=16):
+    def save(self, preview=True, gif=False, ground=True, center=True, quiet=False, gif_zoom=1.0, gif_pitch=16,
+             gif_yaw=30):
         """Write <out>/<name>.glb and <name>_preview.png (and <name>.gif, PS1 look). Returns the .glb path.
 
         ground: lowest point on y = 0.  center: bounding box centred on X and Z.
@@ -199,7 +201,7 @@ class Asset:
             written.append(png)
         if gif:
             g = os.path.join(self.out, f"{self.name}.gif")
-            render.turntable(d, ctr, radius, g, pitch=gif_pitch, zoom=gif_zoom)
+            render.turntable(d, ctr, radius, g, pitch=gif_pitch, zoom=gif_zoom, start=gif_yaw)
             written.append(g)
         if not quiet:
             print(line)
@@ -239,7 +241,7 @@ class Pack:
         f = render._font(13)
         for k, a in enumerate(done):
             d, ctr, radius = a.render_data()
-            im = Image.fromarray(render.render(d, 35, 20, cell, ctr, radius, fill=0.86))
+            im = Image.fromarray(render.render(d, 35, 20, cell, ctr, radius, fill=0.86, edges=False))
             x, y = (k % cols) * cell, (k // cols) * cell
             out.paste(im, (x, y))
             h = d.tris[..., 1].max() - d.tris[..., 1].min()

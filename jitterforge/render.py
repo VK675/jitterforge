@@ -185,10 +185,10 @@ def sheet(d, center, radius, title, path, cell=384, ps1_inset=False):
     out.save(path)
 
 
-def turntable(d, center, radius, path, frames=48, pitch=16, scale=2, zoom=1.0):
+def turntable(d, center, radius, path, frames=48, pitch=16, scale=2, zoom=1.0, start=30):
     """Looping GIF in the PS1 look: 320x240, snapped vertices, affine textures, fog, dithering."""
     imgs = []
     for k in range(frames):
-        im = render(d, 30 + 360 * k / frames, pitch, 320, center, radius, mode="ps1", height=240, zoom=zoom)
+        im = render(d, start + 360 * k / frames, pitch, 320, center, radius, mode="ps1", height=240, zoom=zoom)
         imgs.append(Image.fromarray(im).resize((320 * scale, 240 * scale), Image.NEAREST))
     imgs[0].save(path, save_all=True, append_images=imgs[1:], duration=70, loop=0, optimize=True)
