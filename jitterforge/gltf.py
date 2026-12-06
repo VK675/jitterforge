@@ -86,6 +86,7 @@ def write_glb(path, name, parts, textures=None, generator="jitterforge", emissiv
         nodes.append(node)
 
     nodes.append({"name": name, "children": list(range(len(nodes)))})
+    bin_ += b"\0" * (-len(bin_) % 4)
     gltf = {"asset": {"version": "2.0", "generator": generator},
             "scene": 0, "scenes": [{"name": name, "nodes": [len(nodes) - 1]}],
             "nodes": nodes, "meshes": meshes, "materials": materials,
@@ -97,7 +98,6 @@ def write_glb(path, name, parts, textures=None, generator="jitterforge", emissiv
         gltf["extensionsUsed"] = ["KHR_materials_emissive_strength"]
     js = json.dumps(gltf, separators=(",", ":")).encode()
     js += b" " * (-len(js) % 4)
-    bin_ += b"\0" * (-len(bin_) % 4)
     with open(path, "wb") as f:
         f.write(struct.pack("<III", 0x46546C67, 2, 28 + len(js) + len(bin_)))
         f.write(struct.pack("<II", len(js), 0x4E4F534A))
