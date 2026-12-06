@@ -7,7 +7,7 @@ import numpy as np
 from .palette import linear
 
 
-def write_glb(path, name, parts, generator="psx-forge"):
+def write_glb(path, name, parts, generator="psx-forge", emissive_strength=3.0):
     """parts: list of dicts {name, pivot (3,), groups: {(color_key, rgb, glow): tris (k,3,3)}}"""
     bin_ = bytearray()
     views, accessors, meshes, nodes, materials = [], [], [], [], []
@@ -26,6 +26,7 @@ def write_glb(path, name, parts, generator="psx-forge"):
                 "baseColorFactor": [*linear(rgb), 1.0], "metallicFactor": 0.0, "roughnessFactor": 1.0}}
             if glow:
                 m["emissiveFactor"] = list(linear(rgb))
+                m["extensions"] = {"KHR_materials_emissive_strength": {"emissiveStrength": emissive_strength}}
             materials.append(m)
             mat_index[(key, glow)] = len(materials) - 1
         return mat_index[(key, glow)]
@@ -56,6 +57,8 @@ def write_glb(path, name, parts, generator="psx-forge"):
             "scene": 0, "scenes": [{"name": name, "nodes": [len(nodes) - 1]}],
             "nodes": nodes, "meshes": meshes, "materials": materials,
             "accessors": accessors, "bufferViews": views, "buffers": [{"byteLength": len(bin_)}]}
+    if any("extensions" in m for m in materials):
+        gltf["extensionsUsed"] = ["KHR_materials_emissive_strength"]
     js = json.dumps(gltf, separators=(",", ":")).encode()
     js += b" " * (-len(js) % 4)
     bin_ += b"\0" * (-len(bin_) % 4)
